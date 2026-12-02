@@ -77,6 +77,24 @@ export function createPremium(cfg) {
   function wireLock(root, { onUnlock, courseTitle } = {}) {
     root.querySelectorAll("[data-pm]").forEach((box) => {
       const course = box.dataset.course;
+      // Checkout clarity: the payment link is shared by every course and codes are sent by hand, so spell the steps out before the visitor leaves.
+      try {
+        const amount = (box.querySelector(".pm-price strong") || {}).textContent || "";
+        if (!box.querySelector(".pm-steps")) {
+          if (!document.getElementById("pm-steps-css")) {
+            const st = document.createElement("style"); st.id = "pm-steps-css";
+            st.textContent = ".pm-steps{margin:.9rem 0;padding:.8rem 1rem .8rem 2.1rem;border-radius:12px;background:rgba(127,127,127,.12);line-height:1.5}.pm-steps li{margin:.25rem 0}.pm-note{font-size:.9em;opacity:.85;margin:.5rem 0 0}";
+            document.head.appendChild(st);
+          }
+          const steps = document.createElement("ol"); steps.className = "pm-steps";
+          steps.innerHTML = "<li><strong>Pay " + escH(amount) + "</strong> with the button below. Type exactly " + escH(amount) + " on the payment page (the link is shared by all courses).</li><li><strong>Send your email</strong> in the short form under &ldquo;I've paid&rdquo; and add your payment reference.</li><li><strong>Get your code</strong> by email, usually within 24 hours. Enter it here to unlock every lesson.</li>";
+          const actions = box.querySelector(".pm-actions");
+          if (actions) actions.before(steps);
+          const note = document.createElement("p"); note.className = "pm-note";
+          note.textContent = "One-time payment, no subscription. Not sure yet? The free lessons let you try the course first.";
+          if (actions) actions.after(note);
+        }
+      } catch { /* cosmetic only */ }
       // Payment page must not receive this site as referrer (it blocked visitors coming from here).
       box.querySelectorAll("a[href]").forEach((a) => { a.referrerPolicy = "no-referrer"; a.rel = "noopener noreferrer"; });
       const uf = box.querySelector("form[data-unlock]"), rf = box.querySelector("form[data-request]");
